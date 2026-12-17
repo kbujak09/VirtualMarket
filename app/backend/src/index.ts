@@ -1,18 +1,14 @@
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Express } from 'express';
+import { config } from './config.js';
+import { connectToDatabase } from "./db.js";
+import { healthRouter } from "./routes/health.js";
 
 const app: Express = express();
-const port = Number(process.env.PORT ?? 3000);
 
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error(
-    `Invalid PORT: "${process.env.PORT}". Expected an integer between 1 and 65535`
-  );
-}
+app.use('/health', healthRouter);
 
-app.get('/health', (_req: Request, res: Response) => {
-  res.status(200).json({ status: 'ok' });
-});
+await connectToDatabase(config.mongoUri);
 
-app.listen(port, () => {
-  console.log(`Backend listening on port ${port}`);
+app.listen(config.port, () => {
+  console.log(`Backend listening on port ${config.port}`);
 });
