@@ -12,5 +12,23 @@ services:
       timeout: 10s
       retries: 10
       start_period: 10s
+  backend:
+    build: ./app/backend
+    environment:
+      PORT: "3000"
+      MONGODB_URI: "mongodb://mongo:27017/virtualmarket"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 volumes:
   mongo-data:
+
